@@ -1,0 +1,8 @@
+{
+  "name": "Royal Chess 3D",
+  "description": "Royal Chess 3D — interactive chess web application.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
