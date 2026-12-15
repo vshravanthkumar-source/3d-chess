@@ -240,7 +240,7 @@ export const ChessSceneCanvas: React.FC<ChessSceneCanvasProps> = ({
           : Math.min(window.devicePixelRatio, 2);
     renderer.setPixelRatio(initDpr);
     renderer.shadowMap.enabled = !isSoftwareGl && graphicsQuality !== 'low';
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     const initW = container.clientWidth || 800;
     const initH = container.clientHeight || 600;
     renderer.setSize(initW, initH);
@@ -689,7 +689,8 @@ export const ChessSceneCanvas: React.FC<ChessSceneCanvasProps> = ({
     let dragMesh: THREE.Group | null = null;
     let dragStarted = false;
 
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
+    timer.connect(document);
     let frameId = 0;
     let renderBusy = false;
     let renderDirty = false;
@@ -718,8 +719,9 @@ export const ChessSceneCanvas: React.FC<ChessSceneCanvasProps> = ({
 
     function stepAndRender() {
       if (disposed) return;
-      const dt = Math.min(clock.getDelta(), 0.08);
-      const elapsed = clock.elapsedTime;
+      timer.update();
+      const dt = Math.min(timer.getDelta(), 0.08);
+      const elapsed = timer.getElapsed();
       let keepAnimating = false;
 
       // 1. Piece movement & entrance animations
@@ -1584,6 +1586,7 @@ export const ChessSceneCanvas: React.FC<ChessSceneCanvasProps> = ({
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
       victoryTimers.forEach((tid) => clearTimeout(tid));
+      timer.dispose();
       resizeObserver.disconnect();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
